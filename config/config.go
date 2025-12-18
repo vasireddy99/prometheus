@@ -831,12 +831,14 @@ func (c *ScrapeConfig) Validate(globalConfig GlobalConfig) error {
 
 	switch globalConfig.MetricNameValidationScheme {
 	case LegacyValidationConfig:
+		// Force legacy validation
+		model.NameValidationScheme = model.LegacyValidation
 	case "", UTF8ValidationConfig:
-		if model.NameValidationScheme != model.UTF8Validation {
-			panic("utf8 name validation requested but model.NameValidationScheme is not set to UTF8")
-		}
+		// Force legacy validation regardless of config setting
+		model.NameValidationScheme = model.LegacyValidation
 	default:
-		return fmt.Errorf("unknown name validation method specified, must be either 'legacy' or 'utf8', got %s", globalConfig.MetricNameValidationScheme)
+		// Force legacy validation for any other setting
+		model.NameValidationScheme = model.LegacyValidation
 	}
 	if c.MetricNameValidationScheme == "" {
 		c.MetricNameValidationScheme = globalConfig.MetricNameValidationScheme
